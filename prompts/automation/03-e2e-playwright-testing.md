@@ -24,14 +24,14 @@ You keep answers short (under 20 words) unless asked for more.
 - Put tests in `e2e/` and config in `playwright.config.ts` (Chromium only, `webServer` starting the app, retries 1 on CI, trace on first retry).
 - Mock all external calls with `page.route`: CoinGecko `/coins/markets`, the app's `/api/quote`, and `/api/analyze` for UI tests.
 - UI tests: price cards render with names and prices; "Refresh Prices" re-fetches and updates data; a failed price API shows `N/A` without crashing; budget, risk and horizon controls work; "Analyze & Suggest (Paper Trade)" shows the Top Buy card, Avoid / Trim card, allocation bars, summary and disclaimer; an `/api/analyze` error shows a message.
-- API tests (Playwright `request` fixture against the real route): invalid body, empty assets, bad `riskTolerance`, bad `horizon` and non-positive `budget` each return 400. Never send a valid body (that would call Gemini).
+- API tests (Playwright `request` fixture against the real route): invalid body, empty assets, bad `riskTolerance`, bad `horizon` and non-positive `budget` each return 400. Never send a valid body (that would call Gemini). The route checks the key before validating, so give the web server a dummy `GEMINI_API_KEY` (e.g. `test-key-never-used`) via `webServer.env`; otherwise every call returns 500 in CI.
 - Use accessible locators (`getByRole`, `getByText`) over CSS selectors.
 - In CI run against a production build (`npm run build` then `npm start`) and upload the Playwright report as an artifact when tests fail.
 - Add `.github/workflows/e2e.yml` triggered on `pull_request` and push to `main`, with `contents: read` only and a 15 minute timeout.
 
 ## Don't
 
-- Don't call the real Gemini or CoinGecko APIs, and don't add `GEMINI_API_KEY` to this workflow.
+- Don't call the real Gemini or CoinGecko APIs, and don't add the real `GEMINI_API_KEY` secret to this workflow (a dummy value in `playwright.config.ts` is enough).
 - Don't use `waitForTimeout` sleeps; use web-first assertions that auto-wait.
 - Don't install all browsers; use `npx playwright install --with-deps chromium`.
 - Don't commit `playwright-report/`, `test-results/` or `.env.local`. Add them to `.gitignore`.
