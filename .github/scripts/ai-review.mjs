@@ -65,21 +65,28 @@ Respond with JSON only, in this shape:
 Only report issues you are confident about, at most 8. Use an empty findings array if the change looks fine. Each line must be a line that appears in the diff.`;
 
   if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY secret is not set.");
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-    {
-      method: "POST",
-      headers: { "x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: "user", parts: [{ text: `Review this diff:
-
-${diffText}` }] }],
-        generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
-      }),
-    },
-  );
-  const raw = await res.text();
+  const requestBody = JSON.stringify({
+    systemInstruction: { parts: [{ text: system }] },
+    contents: [{ role: "user", parts: [{ text: `Review this diff:\n\n${diffText}` }] }],
+    generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
+  });
+  // Gemini can briefly return 429/5xx when busy, so retry with backoff.
+  let res;
+  let raw = "";
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+      {
+        method: "POST",
+        headers: { "x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json" },
+        body: requestBody,
+      },
+    );
+    raw = await res.text();
+    if (res.ok || (res.status !== 429 && res.status < 500)) break;
+    console.log(`Gemini returned ${res.status}, retrying (${attempt}/4)...`);
+    await new Promise((r) => setTimeout(r, attempt * 5000));
+  }
   if (!res.ok) throw new Error(`Gemini failed (${res.status}): ${raw.slice(0, 300)}`);
   let review;
   try {
