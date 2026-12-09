@@ -13,6 +13,18 @@ const SOURCES = [
   { dir: "prompts/automation", group: "Automation prompts" },
 ];
 
+const GROUP_ICONS = { Guides: "📘", "App prompts": "🏗️", "Automation prompts": "⚙️" };
+const PAGE_ICONS = [
+  [/how to use/i, "🎮"],
+  [/step-by-step/i, "🚀"],
+  [/cost|faq/i, "💰"],
+  [/code quality|security/i, "🛡️"],
+  [/pull request|review/i, "🤖"],
+  [/e2e|playwright|testing/i, "🧪"],
+  [/create|app/i, "📈"],
+];
+const iconFor = (title) => PAGE_ICONS.find(([re]) => re.test(title))?.[1] ?? "📄";
+
 const pages = [];
 for (const src of SOURCES) {
   if (!fs.existsSync(src.dir)) continue;
@@ -23,7 +35,8 @@ for (const src of SOURCES) {
     const text = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
     const title = text.match(/^#\s+(.+)$/m)?.[1].trim() ?? name.replace(/\.md$/, "");
     const slug = title.replace(/[\/\:?#&"<>|*]+/g, "").trim().replace(/\s+/g, "-");
-    pages.push({ title, slug, group: src.group, text });
+    const icon = iconFor(title);
+    pages.push({ title, slug, icon, group: src.group, text: text.replace(/^#\s+/m, `# ${icon} `) });
   }
 }
 
@@ -35,15 +48,15 @@ for (const p of pages) {
 }
 
 const groups = [...new Set(pages.map((p) => p.group))];
-const link = (p) => `- [[${p.title}|${p.slug}]]`;
+const link = (p) => `- ${p.icon} [[${p.title}|${p.slug}]]`;
 const index = groups
-  .map((g) => `### ${g}\n${pages.filter((p) => p.group === g).map(link).join("\n")}`)
+  .map((g) => `### ${GROUP_ICONS[g] ?? "📁"} ${g}\n${pages.filter((p) => p.group === g).map(link).join("\n")}`)
   .join("\n\n");
 
 const readme = fs.existsSync("README.md") ? fs.readFileSync("README.md", "utf8").replace(/\r\n/g, "\n") : "";
 fs.writeFileSync(
   path.join(wikiDir, "Home.md"),
-  `# AI Trader Wiki\n\n${notice("README.md and docs")}Paper-trading and multi-asset AI analyzer built with Next.js and Gemini, with GitHub Actions automations.\n\n## Pages\n\n${index}\n\n---\n\n${readme}`,
+  `# 📈 AI Trader Wiki\n\n${notice("README.md and docs")}Paper-trading and multi-asset AI analyzer built with Next.js and Gemini, with GitHub Actions automations.\n\n## 🗺️ Pages\n\n${index}\n\n---\n\n${readme}`,
 );
-fs.writeFileSync(path.join(wikiDir, "_Sidebar.md"), `**[[AI Trader Wiki|Home]]**\n\n${index}\n`);
+fs.writeFileSync(path.join(wikiDir, "_Sidebar.md"), `**🏠 [[AI Trader Wiki|Home]]**\n\n${index}\n`);
 console.log(`Synced ${pages.length} pages.`);
