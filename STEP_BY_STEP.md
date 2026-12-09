@@ -67,7 +67,17 @@ If the push is rejected with "without `workflow` scope", run `gh auth refresh -h
 
 Terminal shortcut: `gh run list` and `gh run watch`.
 
-## 7. Deploy to Vercel (when ready)
+## 7. Automation #2: AI PR Reviewer
+
+Reviews every pull request with GitHub Models and posts inline feedback. No API key needed.
+
+1. Make sure the `workflow` permission is added (step 2) so you can push `.github/workflows/`.
+2. The files `.github/workflows/ai-pr-review.yml` and `.github/scripts/ai-review.mjs` must be on `main`.
+3. Create a test branch with an obvious bug, push it, then `gh pr create --fill`.
+4. Wait about a minute: the PR gets an "AI Review" comment. Check with `gh run list`.
+5. Details and prompt: `prompts/automation/02-ai-pr-reviewer.md`.
+
+## 8. Deploy to Vercel (when ready)
 
 - Easiest: import the repo at https://vercel.com/new, add `GEMINI_API_KEY` under Environment Variables, Deploy. It auto-deploys on every push.
 - Or CLI: `vercel` in the project folder, then `vercel env add GEMINI_API_KEY`.
@@ -78,3 +88,4 @@ Terminal shortcut: `gh run list` and `gh run watch`.
 | --- | --- |
 | `prompts/app/01-create-paper-trader-app.md` | Builds the Next.js app |
 | `prompts/automation/01-code-quality-security-automation.md` | Adds the quality and security workflow |
+| `prompts/automation/02-ai-pr-reviewer.md` | Adds the AI pull request reviewer |
