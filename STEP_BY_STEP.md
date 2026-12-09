@@ -79,7 +79,22 @@ GitHub Models was retired in July 2026, so this uses your Gemini key as a repo s
 4. Wait about a minute: the PR gets an "AI Review" comment. Check with `gh run list`.
 5. Details and prompt: `prompts/automation/02-ai-pr-reviewer.md`.
 
-## 8. Deploy to Vercel (when ready)
+## 8. Automation #4: Wiki Sync
+
+Copies `docs/`, `prompts/` and this guide into the GitHub wiki on every push to `main`,
+and builds a 🏠 Home page and a sidebar with icons. No API key needed.
+
+1. **One-time manual step** (GitHub has no API for it): open the repo's **Wiki** tab and click
+   **Create the first page**. Name it `Home`, save. Until this is done, the sync cannot push.
+2. Make sure `.github/workflows/wiki-sync.yml` and `.github/scripts/sync-wiki.mjs` are on `main`.
+3. Run it once by hand: `gh workflow run "Sync Wiki"`, then `gh run list --workflow "Sync Wiki"`.
+4. Open the **Wiki** tab: pages appear in the sidebar. After that it runs automatically whenever
+   `docs/**`, `prompts/**`, `STEP_BY_STEP.md` or `README.md` change on `main`.
+5. Edit docs in the repo, never in the wiki. The next sync overwrites wiki edits.
+6. New doc? Add a `.md` file with a `# Title` line to `docs/` or `prompts/`; it becomes a wiki page automatically.
+7. Cost: free (public repo, standard runner).
+
+## 9. Deploy to Vercel (when ready)
 
 - Easiest: import the repo at https://vercel.com/new, add `GEMINI_API_KEY` under Environment Variables, Deploy. It auto-deploys on every push.
 - Or CLI: `vercel` in the project folder, then `vercel env add GEMINI_API_KEY`.
