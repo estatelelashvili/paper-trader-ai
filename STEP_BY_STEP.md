@@ -1,0 +1,70 @@
+# Step-by-Step: From Zero to Running GitHub Automation
+
+## 1. Install tools (once)
+
+```
+winget install GitHub.cli
+npm i -g vercel
+```
+
+Restart your terminal afterward so the new commands are found.
+If `gh` is still not found, use the full path: `"C:\Program Files\GitHub CLI\gh.exe"`.
+
+## 2. Log in (once)
+
+```
+gh auth login
+vercel login
+```
+
+- GitHub: choose GitHub.com, HTTPS, "Login with a web browser", then paste the one-time code.
+- Logins are saved on your machine, so Claude can use them too.
+- Check with `gh auth status`.
+
+## 3. Add your API key
+
+1. Get a key at https://aistudio.google.com/apikey.
+2. Put it in `.env.local` as `GEMINI_API_KEY=...`. Never commit this file.
+
+## 4. Test the app locally
+
+```
+npm install
+npm run dev
+```
+
+Open http://localhost:3000. Restart the dev server only if you change `.env.local`.
+
+## 5. Create the GitHub repo automatically (no GUI)
+
+Check `git status` first: `.env.local` must NOT be listed.
+
+```
+git init
+git add .
+git commit -m "Initial commit"
+git branch -M main
+gh repo create paper-trader --public --source=. --remote=origin --push
+```
+
+Replace `paper-trader` with your repo name. Public is needed for free CodeQL and works with Vercel free hosting.
+
+## 6. Watch the automation run
+
+1. Open the repo > **Actions** tab. "Code Quality & Security" starts on the push.
+2. CodeQL findings: **Security > Code scanning**.
+3. Student demo: create a branch, add a deliberate type error, open a pull request, and watch the check fail.
+
+Terminal shortcut: `gh run list` and `gh run watch`.
+
+## 7. Deploy to Vercel (when ready)
+
+- Easiest: import the repo at https://vercel.com/new, add `GEMINI_API_KEY` under Environment Variables, Deploy. It auto-deploys on every push.
+- Or CLI: `vercel` in the project folder, then `vercel env add GEMINI_API_KEY`.
+
+## Prompts
+
+| File | Purpose |
+| --- | --- |
+| `prompts/01-create-paper-trader-app.md` | Builds the Next.js app |
+| `prompts/02-code-quality-security-automation.md` | Adds the quality and security workflow |
