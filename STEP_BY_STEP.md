@@ -108,7 +108,23 @@ Dependabot opens PRs for outdated or vulnerable dependencies. The ruleset blocks
 6. Undo it: `gh api repos/<owner>/<repo>/rulesets` to find the id, then `gh api repos/<owner>/<repo>/rulesets/<id> --method DELETE`.
 7. Details and prompt: `prompts/automation/05-dependabot-branch-ruleset.md`.
 
-## 10. Deploy to Vercel (when ready)
+## 10. Project Kanban Board
+
+A GitHub Project is the board; it is created and filled from the terminal. Free.
+
+1. Add the `project` permission to your login (once): `gh auth refresh -h github.com -s project` and approve in the browser.
+2. Create the board: `gh project create --owner "@me" --title "AI Trader Board"`. It starts with the columns Todo, In Progress and Done.
+3. Link it to the repo (use your username, not `@me`, here): `gh project link 1 --owner <username> --repo <username>/<repo>`.
+4. Add a card: `gh project item-create 1 --owner <username> --title "Deploy app to Vercel"`.
+5. See the board's ids: `gh project view 1 --owner <username> --format json` (project id) and
+   `gh project field-list 1 --owner <username> --format json` (the Status field id and one option id per column).
+6. Move a card to another column:
+   `gh project item-edit --id <item-id> --project-id <project-id> --field-id <status-field-id> --single-select-option-id <column-option-id>`.
+   List item ids with `gh project item-list 1 --owner <username> --format json`.
+7. **Board view (one click, no CLI for it):** open the project, click **+ New view**, choose **Board**. Now you can also drag cards between columns.
+8. Optional automation (clicks only): project **Settings > Workflows** has built-in toggles, such as "Item added to project" and "Pull request merged" (moves the card to Done).
+
+## 11. Deploy to Vercel (when ready)
 
 - Easiest: import the repo at https://vercel.com/new, add `GEMINI_API_KEY` under Environment Variables, Deploy. It auto-deploys on every push.
 - Or CLI: `vercel` in the project folder, then `vercel env add GEMINI_API_KEY`.
