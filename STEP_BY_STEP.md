@@ -94,7 +94,21 @@ and builds a 🏠 Home page and a sidebar with icons. No API key needed.
 6. New doc? Add a `.md` file with a `# Title` line to `docs/` or `prompts/`; it becomes a wiki page automatically.
 7. Cost: free (public repo, standard runner).
 
-## 9. Deploy to Vercel (when ready)
+## 9. Automation #5: Dependabot and Branch Ruleset
+
+Dependabot opens PRs for outdated or vulnerable dependencies. The ruleset blocks merging into `main` until the checks pass. Both are free.
+
+1. Dependabot: `.github/dependabot.yml` is already in the repo. It checks npm and GitHub Actions every Monday.
+   Run it now: **Insights > Dependency graph > Dependabot > Check for updates**.
+2. Dependabot PRs cannot read repo secrets, so the AI reviewer skips them automatically.
+3. Merge the E2E tests PR first. The ruleset requires three checks by name, and a missing check would block every PR.
+4. Apply the ruleset (needs `gh` logged in as the repo admin):
+   `gh api repos/<owner>/<repo>/rulesets --method POST --input .github/rulesets/main-protection.json`
+5. From then on `git push` straight to `main` is rejected. Use a branch and `gh pr create`; the PR merges once the checks are green.
+6. Undo it: `gh api repos/<owner>/<repo>/rulesets` to find the id, then `gh api repos/<owner>/<repo>/rulesets/<id> --method DELETE`.
+7. Details and prompt: `prompts/automation/05-dependabot-branch-ruleset.md`.
+
+## 10. Deploy to Vercel (when ready)
 
 - Easiest: import the repo at https://vercel.com/new, add `GEMINI_API_KEY` under Environment Variables, Deploy. It auto-deploys on every push.
 - Or CLI: `vercel` in the project folder, then `vercel env add GEMINI_API_KEY`.
@@ -107,6 +121,8 @@ and builds a 🏠 Home page and a sidebar with icons. No API key needed.
 | `prompts/automation/01-code-quality-security-automation.md` | Adds the quality and security workflow |
 | `prompts/automation/02-ai-pr-reviewer.md` | Adds the AI pull request reviewer |
 | `prompts/automation/03-e2e-playwright-testing.md` | Adds Playwright UI and API tests |
+| `prompts/automation/04-wiki-sync.md` | Syncs docs to the GitHub wiki |
+| `prompts/automation/05-dependabot-branch-ruleset.md` | Adds Dependabot and the main branch ruleset |
 
 ## Turn the AI reviewer on or off
 
