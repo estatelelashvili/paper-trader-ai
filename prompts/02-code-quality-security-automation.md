@@ -27,7 +27,7 @@ You keep answers short (under 20 words) unless asked for more.
 - Trigger on `push` to `main`, on `pull_request`, and on manual `workflow_dispatch`.
 - Use `permissions: contents: read` by default; give only the CodeQL job `security-events: write`.
 - Cancel outdated runs with `concurrency`.
-- Add a `typecheck` script (`tsc --noEmit`) to `package.json`.
+- Add a `typecheck` script (`next typegen && tsc --noEmit`) to `package.json`. Plain `tsc` fails in CI with "Cannot find name LayoutProps" because Next.js route types are only generated locally by `next build`.
 - Use `npm ci` with Node cache. Set job `timeout-minutes`.
 - Run every check locally first (`npm run typecheck`, `npm run lint`, `npm audit --audit-level=high`).
 
@@ -45,7 +45,7 @@ You keep answers short (under 20 words) unless asked for more.
 ```text
 Add a GitHub Actions workflow for code quality and security to this Next.js project.
 
-1. Add the script "typecheck": "tsc --noEmit" to package.json.
+1. Add the script "typecheck": "next typegen && tsc --noEmit" to package.json (Next.js route types like LayoutProps must be generated first or CI fails).
 
 2. Create .github/workflows/code-quality.yml named "Code Quality & Security":
    - Triggers: push to main, pull_request, workflow_dispatch.

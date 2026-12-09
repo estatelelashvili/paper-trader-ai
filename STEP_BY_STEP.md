@@ -7,8 +7,9 @@ winget install GitHub.cli
 npm i -g vercel
 ```
 
-Restart your terminal afterward so the new commands are found.
-If `gh` is still not found, use the full path: `"C:\Program Files\GitHub CLI\gh.exe"`.
+Close your whole terminal app or VS Code (not just Claude), reopen it, and run `claude --resume`.
+A running session keeps the old PATH, so `gh` shows "command not found" until you do this.
+Quick workaround: use the full path `"C:\Program Files\GitHub CLI\gh.exe"`.
 
 ## 2. Log in (once)
 
@@ -19,6 +20,14 @@ vercel login
 
 - GitHub: choose GitHub.com, HTTPS, "Login with a web browser", then paste the one-time code.
 - Logins are saved on your machine, so Claude can use them too.
+- Inside Claude Code, run commands with the `!` prefix, e.g. `! gh auth login`.
+- Add the `workflow` permission, required to push files in `.github/workflows/`:
+  `gh auth refresh -h github.com -s workflow` (approve in the browser).
+  Inside Claude Code the `-h github.com` is required; without it you get "--hostname required when not running interactively".
+- Browser login flow: the command prints a one-time code (also copied to your clipboard) and a URL
+  (https://github.com/login/device). Open it, paste the code, click Authorize. The command then shows
+  "Authentication complete". While it waits it looks stuck; that is normal. Inside Claude Code
+  it may move to the background after 2 minutes (`ctrl+b` does this manually); it still finishes once you authorize.
 - Check with `gh auth status`.
 
 ## 3. Add your API key
@@ -47,7 +56,8 @@ git branch -M main
 gh repo create paper-trader --public --source=. --remote=origin --push
 ```
 
-Replace `paper-trader` with your repo name. Public is needed for free CodeQL and works with Vercel free hosting.
+Replace `paper-trader` with your repo name (we used `paper-trader-ai`).
+If the push is rejected with "without `workflow` scope", run `gh auth refresh -h github.com -s workflow`, then `git push -u origin main`. Public is needed for free CodeQL and works with Vercel free hosting.
 
 ## 6. Watch the automation run
 
