@@ -1,4 +1,4 @@
-# Prompt #2: Code Quality & Security Automation
+# Automation Prompt #1: Code Quality & Security Automation
 
 Adds a GitHub Actions workflow that runs TypeScript checks, ESLint, `npm audit` and CodeQL on every push and pull request.
 Prerequisite: the app from `prompts/app/01-create-paper-trader-app.md`.

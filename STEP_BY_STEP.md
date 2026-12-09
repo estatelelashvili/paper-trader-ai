@@ -77,4 +77,4 @@ Terminal shortcut: `gh run list` and `gh run watch`.
 | File | Purpose |
 | --- | --- |
 | `prompts/app/01-create-paper-trader-app.md` | Builds the Next.js app |
-| `prompts/automation/02-code-quality-security-automation.md` | Adds the quality and security workflow |
+| `prompts/automation/01-code-quality-security-automation.md` | Adds the quality and security workflow |
