@@ -16,6 +16,10 @@ That monthly free allowance applies to **private** repositories only.
 Public repos don't use it. If you make the repo private, minutes start counting against it
 (Linux = 1x, Windows = 2x, macOS = 10x).
 
+## Does the AI reviewer cost money?
+
+Runner minutes are free (public repo). It calls Gemini with your key, so usage counts against your Google AI Studio quota. GitHub Models was retired in July 2026.
+
 ## How do I know if a run failed?
 
 - Red ✗ on the commit and the repo's **Actions** tab.
