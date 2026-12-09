@@ -81,12 +81,12 @@ Only report issues you are confident about, at most 8. Use an empty findings arr
     }),
   });
   if (!res.ok) throw new Error(`GitHub Models failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
-  const data = await res.json();
+  const raw = await res.text();
   let review;
   try {
-    review = JSON.parse(data.choices[0].message.content);
+    review = JSON.parse(JSON.parse(raw).choices[0].message.content);
   } catch {
-    throw new Error("Model did not return valid JSON.");
+    throw new Error(`Unexpected model response (${res.status}, ${res.headers.get("content-type")}): ${raw.slice(0, 300)}`);
   }
 
   const validByPath = new Map(files.map((f) => [f.path, f.valid]));
