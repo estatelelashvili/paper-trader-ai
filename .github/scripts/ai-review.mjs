@@ -1,5 +1,5 @@
-// AI pull request reviewer using GitHub Models. No dependencies, no external API keys.
-const { GITHUB_TOKEN, REPO, PR_NUMBER, MODEL = "openai/gpt-4o-mini" } = process.env;
+// AI pull request reviewer using Google Gemini. No npm dependencies.
+const { GITHUB_TOKEN, GEMINI_API_KEY, REPO, PR_NUMBER, MODEL = "gemini-3.5-flash-lite" } = process.env;
 const MAX_DIFF_CHARS = 60000;
 const SKIP = [/package-lock\.json$/, /\.lock$/, /\.(png|jpg|jpeg|gif|svg|ico|webp)$/i];
 
@@ -64,29 +64,29 @@ Respond with JSON only, in this shape:
 {"summary": "2-3 sentence overview", "findings": [{"path": "file path exactly as in the diff", "line": <line number in the NEW file>, "severity": "high|medium|low", "body": "what is wrong and how to fix it"}]}
 Only report issues you are confident about, at most 8. Use an empty findings array if the change looks fine. Each line must be a line that appears in the diff.`;
 
-  const res = await fetch("https://models.github.ai/inference/chat/completions", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${GITHUB_TOKEN}`,
-      "Content-Type": "application/json",
+  if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY secret is not set.");
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
+    {
+      method: "POST",
+      headers: { "x-goog-api-key": GEMINI_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts: [{ text: `Review this diff:
+
+${diffText}` }] }],
+        generationConfig: { responseMimeType: "application/json", temperature: 0.2 },
+      }),
     },
-    body: JSON.stringify({
-      model: MODEL,
-      temperature: 0.2,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: system },
-        { role: "user", content: `Review this diff:\n\n${diffText}` },
-      ],
-    }),
-  });
-  if (!res.ok) throw new Error(`GitHub Models failed (${res.status}): ${(await res.text()).slice(0, 300)}`);
+  );
   const raw = await res.text();
+  if (!res.ok) throw new Error(`Gemini failed (${res.status}): ${raw.slice(0, 300)}`);
   let review;
   try {
-    review = JSON.parse(JSON.parse(raw).choices[0].message.content);
+    const parts = JSON.parse(raw).candidates[0].content.parts;
+    review = JSON.parse(parts.filter((p) => !p.thought && p.text).map((p) => p.text).join(""));
   } catch {
-    throw new Error(`Unexpected model response (${res.status}, ${res.headers.get("content-type")}): ${raw.slice(0, 300)}`);
+    throw new Error(`Unexpected Gemini response: ${raw.slice(0, 300)}`);
   }
 
   const validByPath = new Map(files.map((f) => [f.path, f.valid]));

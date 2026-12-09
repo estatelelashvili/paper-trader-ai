@@ -69,9 +69,11 @@ Terminal shortcut: `gh run list` and `gh run watch`.
 
 ## 7. Automation #2: AI PR Reviewer
 
-Reviews every pull request with GitHub Models and posts inline feedback. No API key needed.
+Reviews every pull request with Gemini (low-cost model) and posts inline feedback.
+GitHub Models was retired in July 2026, so this uses your Gemini key as a repo secret.
 
 1. Make sure the `workflow` permission is added (step 2) so you can push `.github/workflows/`.
+   Add the secret: `gh secret set GEMINI_API_KEY --repo <owner>/<repo>` and paste the key.
 2. The files `.github/workflows/ai-pr-review.yml` and `.github/scripts/ai-review.mjs` must be on `main`.
 3. Create a test branch with an obvious bug, push it, then `gh pr create --fill`.
 4. Wait about a minute: the PR gets an "AI Review" comment. Check with `gh run list`.
