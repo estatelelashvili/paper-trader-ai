@@ -10,6 +10,11 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     labels: [dependencies]
+    ignore:
+      # TypeScript 7 breaks `npm ci`: eslint-config-next does not support it yet.
+      # Remove this rule once eslint-config-next supports TypeScript 7.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /
