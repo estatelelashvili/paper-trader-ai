@@ -91,3 +91,12 @@ GitHub Models was retired in July 2026, so this uses your Gemini key as a repo s
 | `prompts/app/01-create-paper-trader-app.md` | Builds the Next.js app |
 | `prompts/automation/01-code-quality-security-automation.md` | Adds the quality and security workflow |
 | `prompts/automation/02-ai-pr-reviewer.md` | Adds the AI pull request reviewer |
+
+## Turn the AI reviewer on or off
+
+Repo variable `AI_REVIEW_ENABLED` controls it (anything except `false` means on):
+
+- Off: `gh variable set AI_REVIEW_ENABLED --body false` (or Settings > Secrets and variables > Actions > Variables).
+- On: `gh variable set AI_REVIEW_ENABLED --body true`.
+- When off, the run still appears on the PR but the job shows as "skipped". Automation #1 is unaffected.
+- Alternative: `gh workflow disable "AI PR Review"` stops the workflow from triggering at all.

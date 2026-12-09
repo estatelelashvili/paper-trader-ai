@@ -15,8 +15,9 @@ permissions:
 jobs:
   review:
     name: Review diff with Gemini
-    # Fork PRs get a read-only token, so skip them.
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Skip when the repo variable AI_REVIEW_ENABLED is "false" (Settings > Secrets and variables > Actions > Variables).
+    # Fork PRs get a read-only token, so skip them too.
+    if: vars.AI_REVIEW_ENABLED != 'false' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
