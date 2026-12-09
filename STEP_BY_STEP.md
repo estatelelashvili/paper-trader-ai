@@ -91,6 +91,7 @@ GitHub Models was retired in July 2026, so this uses your Gemini key as a repo s
 | `prompts/app/01-create-paper-trader-app.md` | Builds the Next.js app |
 | `prompts/automation/01-code-quality-security-automation.md` | Adds the quality and security workflow |
 | `prompts/automation/02-ai-pr-reviewer.md` | Adds the AI pull request reviewer |
+| `prompts/automation/03-e2e-playwright-testing.md` | Adds Playwright UI and API tests |
 
 ## Turn the AI reviewer on or off
 
